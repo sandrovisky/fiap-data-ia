@@ -1,0 +1,101 @@
+%%{init: {"flowchart":{"curve":"step","padding":24,"nodeSpacing":48,"rankSpacing":48,"htmlLabels":false,"useMaxWidth":false}}}%%
+flowchart LR
+
+subgraph Sources["Fontes"]
+  src_oracle[(Oracle)]:::src
+  src_sqlserver[(SQL Server)]:::src
+  src_sap[SAP]:::src
+  src_salesforce[Salesforce]:::src
+  src_files[Arquivos: CSV / TXT / JSON]:::src
+  src_audio[Áudio]:::src
+  src_video[Vídeo]:::src
+end
+
+subgraph Ingest["Ingestão & Orquestração"]
+  dms[AWS DMS - CDC]:::etl
+  glue[AWS Glue Jobs / Workflows]:::etl
+  lam[AWS Lambda]:::etl
+  kinesis[Amazon Kinesis / MSK Serverless]:::stream
+  evb[Amazon EventBridge]:::orq
+  sfn[AWS Step Functions]:::orq
+end
+
+subgraph Lake["Data Lakehouse - S3"]
+  bronze[Bronze]:::bronze
+  silver[Silver]:::silver
+  gold[Gold]:::gold
+end
+
+subgraph Gov["Governança & Segurança"]
+  catalog[AWS Glue Data Catalog]:::gov
+  lf[AWS Lake Formation]:::gov
+  kms[AWS KMS]:::sec
+  iam[AWS IAM / SSO]:::sec
+end
+
+subgraph ML["ML / AI - SageMaker"]
+  feat[Feature Store]:::feature
+  pipe[SageMaker Pipelines]:::train
+  reg[Model Registry]:::registry
+  dep[Endpoints]:::deploy
+  mon[Model Monitor]:::monitor
+end
+
+subgraph BI["Consumo"]
+  athena[Amazon Athena]:::bi
+  redshift[Amazon Redshift Serverless]:::wh
+  qs[Amazon QuickSight]:::bi
+end
+
+src_oracle --> dms
+src_sqlserver --> dms
+src_sap --> glue
+src_salesforce --> glue
+src_files --> glue
+src_audio --> glue
+src_video --> glue
+
+evb --> glue
+evb --> lam
+sfn --- glue
+
+dms --> bronze
+kinesis --> bronze
+glue --> bronze
+lam --> bronze
+
+bronze --> silver
+silver --> gold
+
+gold --> redshift
+gold --> athena
+redshift --> qs
+athena --> qs
+gold --> feat
+feat --> pipe
+pipe --> reg
+reg --> dep
+dep --> mon
+
+catalog --- lf
+Gov --- Lake
+Gov --- ML
+Gov --- BI
+
+%% === estilos ===
+classDef src fill:#f8fafc,stroke:#475569,color:#111827,font-weight:bold;
+classDef etl fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,font-weight:bold;
+classDef orq fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,font-weight:bold;
+classDef stream fill:#ede9fe,stroke:#7e22ce,color:#3b0764,font-weight:bold;
+classDef bronze fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d,font-weight:bold;
+classDef silver fill:#f1f5f9,stroke:#475569,color:#111827,font-weight:bold;
+classDef gold fill:#ecfccb,stroke:#16a34a,color:#14532d,font-weight:bold;
+classDef gov fill:#e2e8f0,stroke:#334155,color:#0f172a,font-weight:bold;
+classDef sec fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,font-weight:bold;
+classDef wh fill:#e0e7ff,stroke:#3730a3,color:#1e1b4b,font-weight:bold;
+classDef bi fill:#ffedd5,stroke:#9a3412,color:#431407,font-weight:bold;
+classDef feature fill:#fef9c3,stroke:#a16207,color:#713f12,font-weight:bold;
+classDef train fill:#ede9fe,stroke:#6d28d9,color:#312e81,font-weight:bold;
+classDef registry fill:#f3e8ff,stroke:#9333ea,color:#581c87,font-weight:bold;
+classDef deploy fill:#dcfce7,stroke:#16a34a,color:#14532d,font-weight:bold;
+classDef monitor fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d,font-weight:bold;

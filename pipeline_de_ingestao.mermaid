@@ -1,0 +1,35 @@
+
+%%{init: {"flowchart":{"curve":"step","padding":24,"nodeSpacing":48,"rankSpacing":48,"htmlLabels":false,"useMaxWidth":false}}}%%
+flowchart TB
+B1["Etapa 1 — Extração<br/>DMS (Oracle/SQL Server)<br/>APIs (SAP/Salesforce)<br/>Batch (Arquivos)<br/>Streaming (Kinesis/MSK Serverless)"]:::stage
+B2["Etapa 2 — Bronze (S3/Delta)<br/>dt=YYYY-MM-DD<br/>Parquet/Delta + compressão"]:::bronze
+B3["Etapa 3 — Qualidade & PII<br/>Great Expectations/Deequ<br/>Hash/Tokenização"]:::quality
+B4["Etapa 4 — Silver (Curado)<br/>Tipos/Normalização<br/>Deduplicação<br/>CDC via MERGE"]:::silver
+B5["Etapa 5 — Gold (Consumo)<br/>Data Marts por domínio<br/>KPIs/Contratos"]:::gold
+B6["Etapa 6 — Consumo<br/>Athena/Redshift/QuickSight<br/>Feature Store para ML"]:::consume
+Q["Quarentena (S3)"]:::quarantine
+
+EVB["EventBridge"]:::orq
+LAM["Lambda"]:::etl
+SFN["Step Functions"]:::orq
+
+EVB --> LAM
+SFN --- B2
+
+B1 --> B2
+B2 --> B3
+B3 --> B4
+B4 --> B5
+B5 --> B6
+B3 -->|falhas| Q
+
+%% === estilos ===
+classDef stage fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,font-weight:bold;
+classDef quality fill:#fff7ed,stroke:#c2410c,color:#7c2d12,font-weight:bold;
+classDef consume fill:#ffedd5,stroke:#9a3412,color:#431407,font-weight:bold;
+classDef quarantine fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d,font-weight:bold;
+classDef bronze fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d,font-weight:bold;
+classDef silver fill:#f1f5f9,stroke:#475569,color:#111827,font-weight:bold;
+classDef gold fill:#ecfccb,stroke:#16a34a,color:#14532d,font-weight:bold;
+classDef etl fill:#e0f2fe,stroke:#0369a1,color:#0c4a6e,font-weight:bold;
+classDef orq fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a,font-weight:bold;
